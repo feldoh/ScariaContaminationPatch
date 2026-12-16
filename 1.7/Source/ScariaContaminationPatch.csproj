@@ -1,5 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
-
 <Project Sdk="Microsoft.NET.Sdk" InitialTargets="">
 
     <PropertyGroup>
@@ -17,7 +15,7 @@
         <DefineConstants>TRACE</DefineConstants>
         <WarningLevel>4</WarningLevel>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <GenerateDependencyFile>false</GenerateDependencyFile>
         <Optimize>true</Optimize>
         <DebugType>none</DebugType>
@@ -25,7 +23,7 @@
 
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
         <DefineConstants>TRACE;DEBUG</DefineConstants>
-        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <GenerateDependencyFile>false</GenerateDependencyFile>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Optimize>false</Optimize>
@@ -34,25 +32,32 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <Reference Include="Assembly-CSharp">
-            <HintPath Condition="Exists('../../../../RimWorldWin64_Data')">../../../../RimWorldWin64_Data/Managed/Assembly-CSharp.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-
+            <Reference Include="Assembly-CSharp">
+        <HintPath>../../../../../Assembly-CSharp.dll</HintPath>
+        <Private>False</Private>
+    </Reference>        <Reference Include="UnityStubs">
+        <HintPath>../../../../../UnityStubs.dll</HintPath>
+        <Private>False</Private>
+    </Reference>
+        <Reference Include="Waylith">
+        <HintPath>../../../../../Waylith.dll</HintPath>
+        <Private>False</Private>
+    </Reference>
+</ItemGroup>
 
     <ItemGroup Condition="'@(Reference->WithMetadataValue('Identity', 'Assembly-CSharp')->Metadata('HintPath')->Exists())' == ''">
-        <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7-*" />/>
-
+        <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7-*"/>
+    </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Lib.Harmony" Version="3.*-*" ExcludeAssets="runtime" />
-
+    </ItemGroup>
 
     <ItemGroup>
         <Content Include="../../../../Data/**/*">
             <Link>AttachedDefs/Rimworld/%(RecursiveDir)/%(FileName)%(Extension)</Link>
             <CopyToOutputDirectory>Never</CopyToOutputDirectory>
         </Content>
-
+    </ItemGroup>
     <PropertyGroup>
         <StartAction>Program</StartAction>
         <StartProgram>$(SolutionDir)../../../../RimWorldWin64.exe</StartProgram>
@@ -65,7 +70,7 @@
         <CompatibilityFiles Include="../../Compatibility/**" />
         <ExtraFiles Include="../../LoadFolders.xml;../../LICENSE;../../README.md;../../CONTINUITY.md" />
         <None Include="../../Assets/**" Exclude="../../Assets/*.png~" LinkBase="Assets" />
-
+    </ItemGroup>
     <Target Name="PostBuild" AfterTargets="Build">
         <RemoveDir Directories="../../Release" />
         <Delete Files="../../$(ModName).zip" />
@@ -79,26 +84,9 @@
         <ItemGroup>
             <ReleaseFolder Include="../../Release/**" />
             <ReleaseFolder Condition=" '$(Configuration)' == 'Debug' " Include="../../../1.*/Assemblies/*.pdb;../../../Compatibility/**/*.pdb" />
-
+        </ItemGroup>
         <RemoveDir Condition="Exists('$(SteamModsPath)')" Directories="$(SteamModsPath)/$(ModName)" ContinueOnError="true" />
         <Copy Condition="Exists('$(SteamModsPath)')" SourceFiles="@(ReleaseFolder)"
               DestinationFiles="@(ReleaseFolder->'$(SteamModsPath)/$(ModName)/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
     </Target>
-
-    <ItemGroup></ItemGroup>
-    <ItemGroup>
-        <Reference Include="UnityStubs">
-            <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-            <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Waylith">
-            <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-            <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-    </ItemGroup>
-
 </Project>
-
-
