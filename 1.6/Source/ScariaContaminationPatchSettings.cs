@@ -26,6 +26,8 @@ namespace ScariaContaminationPatch
         public float InstantKillChance = 0.6f;
         public float InfectedHungerFactor = 1;
         public float UnstoppableHungerChance = 0.8f;
+        public float MtbDaysToCauseMentalState = 1.0f;
+        public float DaysUntilDeath = 5.0f;
         public float ImmunityGeneChance = 0.01f;
         public int CriticalHeadshotCooldown = 100;
         public int ScariaBasePointsOnRemoved = 1;
@@ -44,6 +46,18 @@ namespace ScariaContaminationPatch
             _options.CheckboxLabeled("ScariaContaminationPatch_AllowAggressiveFoodHunt".Translate(), ref AllowAggressiveFoodHunt);
             _options.CheckboxLabeled("ScariaContaminationPatch_AllowHuntingInfected".Translate(), ref AllowInfectedHunting);
             _options.CheckboxLabeled("ScariaContaminationPatch_AllowInfectedNPCBerserk".Translate(), ref AllowInfectedNPCBerserk);
+            _options.Gap();
+            Rect mtbRect = _options.GetRect(RowHeight);
+            string mtbLabel = "ScariaContaminationPatch_BerserkInterval".Translate(MtbDaysToCauseMentalState.ToStringDecimalIfSmall());
+            float currentMtb = MtbDaysToCauseMentalState;
+            Widgets.HorizontalSlider(mtbRect, ref MtbDaysToCauseMentalState, new FloatRange(0.1f, 10f), mtbLabel);
+            if (Math.Abs(MtbDaysToCauseMentalState - currentMtb) > 0.005f) ApplyZombiaVirusSettings();
+            _options.Gap();
+            Rect deathRect = _options.GetRect(RowHeight);
+            string deathLabel = "ScariaContaminationPatch_SurvivalDays".Translate(DaysUntilDeath.ToStringDecimalIfSmall());
+            float currentDeath = DaysUntilDeath;
+            Widgets.HorizontalSlider(deathRect, ref DaysUntilDeath, new FloatRange(0f, 30f), deathLabel);
+            if (Math.Abs(DaysUntilDeath - currentDeath) > 0.005f) ApplyZombiaVirusSettings();
             if (ModsConfig.IdeologyActive)
             {
                 _options.CheckboxLabeled("ScariaContaminationPatch_ScariaMustBeAlive".Translate(), ref ScariaMustBeAlive);
@@ -103,6 +117,8 @@ namespace ScariaContaminationPatch
             Scribe_Values.Look(ref ImmunityGeneChance, "ImmunityGeneChance", 0.01f);
             Scribe_Values.Look(ref InfectedHungerFactor, "InfectedHungerFactor", 1.0f);
             Scribe_Values.Look(ref UnstoppableHungerChance, "UnstoppableHungerChance", 0.8f);
+            Scribe_Values.Look(ref MtbDaysToCauseMentalState, "MtbDaysToCauseMentalState", 1.0f);
+            Scribe_Values.Look(ref DaysUntilDeath, "DaysUntilDeath", 5.0f);
             Scribe_Values.Look(ref AllowInfectedNPCBerserk, "AllowInfectedNPCBerserk", true);
             Scribe_Values.Look(ref AllowInstantKillOfNonZombies, "AllowInstantKillOfNonZombies", true);
             Scribe_Values.Look(ref AllowInstantKillOfPlayerFaction, "AllowInstantKillOfPlayerFaction", true);
@@ -116,9 +132,22 @@ namespace ScariaContaminationPatch
             Scribe_Values.Look(ref ScariaNonHostileOnly, "ScariaNonHostileOnly", true);
         }
 
+        public void ApplyZombiaVirusSettings()
+        {
+            var zombiaVirusDef = ScariaZombieDefOf.Taggerung_SCP_ZombiaVirus;
+            if (zombiaVirusDef == null) return;
+
+            var causeMental = zombiaVirusDef.CompProps<HediffCompProperties_CauseMentalState>();
+            if (causeMental != null) causeMental.mtbDaysToCauseMentalState = MtbDaysToCauseMentalState;
+
+            var killAfter = zombiaVirusDef.CompProps<HediffCompProperties_KillAfterDays>();
+            if (killAfter != null) killAfter.days = (int)Math.Max(1, DaysUntilDeath);
+        }
+
         public void ApplySettings()
         {
             ApplyInfectedHungerFactor();
+            ApplyZombiaVirusSettings();
         }
     }
 }

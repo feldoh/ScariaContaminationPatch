@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+  <HediffDef>
+    <defName>Taggerung_SCP_ZombiaVirus</defName>
+    <label>zombie virus</label>
+    <description>Active viral infection driving periodic berserk episodes. Scaria-infected creatures periodically enter a violent rage, attacking anything in sight.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <isBad>true</isBad>
+    <everVisible>false</everVisible>
+    <comps>
+      <li Class="HediffCompProperties_CauseMentalState">
+        <animalMentalState>ManhunterPermanent</animalMentalState>
+        <animalMentalStateAlias>Manhunter</animalMentalStateAlias>
+        <humanMentalState>Berserk</humanMentalState>
+        <mtbDaysToCauseMentalState>1</mtbDaysToCauseMentalState>
+        <endMentalStateOnCure>true</endMentalStateOnCure>
+        <letterDef>ThreatSmall</letterDef>
+      </li>
+      <li Class="HediffCompProperties_KillAfterDays">
+        <days>5</days>
+      </li>
+    </comps>
+  </HediffDef>
+</Defs>

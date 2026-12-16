@@ -15,6 +15,7 @@ public static class ScariaZombieDefOf
 
     public static HediffDef Taggerung_SCP_ViralBuildup;
     public static HediffDef Taggerung_SCP_ImmunixHigh;
+    public static HediffDef Taggerung_SCP_ZombiaVirus;
 
     static ScariaZombieDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(ScariaZombieDefOf));
 }

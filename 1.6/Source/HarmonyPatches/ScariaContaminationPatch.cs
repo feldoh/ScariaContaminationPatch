@@ -56,6 +56,7 @@ public class PatchJobGiver_AIFightEnemy
             target is not Pawn pawnTarget ||
             pawnTarget.def.race.intelligence < Intelligence.ToolUser ||
             !(MentalStateDefOf.Berserk.Equals(pawnTarget.MentalStateDef) ||
+              MentalStateDefOf.BerserkPermanent.Equals(pawnTarget.MentalStateDef) ||
               MentalStateDefOf.Manhunter.Equals(pawnTarget.MentalStateDef) ||
               MentalStateDefOf.ManhunterPermanent.Equals(pawnTarget.MentalStateDef)) ||
             !pawn.health.hediffSet.HasHediff(HediffDefOf.Scaria))
@@ -83,7 +84,16 @@ public class PatchJobGiver_MentalStateHandler
         bool causedByDamage = false,
         bool causedByPsycast = false)
     {
-        bool isBerserk = MentalStateDefOf.Berserk.Equals(stateDef);
+        // Block vanilla Hediff_Scaria's forced BerserkPermanent when our companion is managing behavior
+        if (MentalStateDefOf.BerserkPermanent.Equals(stateDef)
+            && ___pawn.health.hediffSet.HasHediff(ScariaZombieDefOf.Taggerung_SCP_ZombiaVirus))
+        {
+            __result = false;
+            return false;
+        }
+
+        bool isBerserk = MentalStateDefOf.Berserk.Equals(stateDef)
+                         || MentalStateDefOf.BerserkPermanent.Equals(stateDef);
 
         // Prevent scaria attacks causing berserk
         if (isBerserk
@@ -195,6 +205,15 @@ public static class HediffSet_AddDirectPatch
             : null;
         return PawnBlockedScaria == null;
     }
+
+    [HarmonyPostfix]
+    public static void AddDirectPostfix(HediffSet __instance, Hediff hediff)
+    {
+        if (hediff.def != HediffDefOf.Scaria) return;
+        if (!__instance.HasHediff(HediffDefOf.Scaria)) return;
+        if (__instance.HasHediff(ScariaZombieDefOf.Taggerung_SCP_ZombiaVirus)) return;
+        __instance.pawn.health.AddHediff(ScariaZombieDefOf.Taggerung_SCP_ZombiaVirus);
+    }
 }
 
 [HarmonyPatch(typeof(JobGiver_GetFood), "TryGiveJob")]
@@ -297,5 +316,28 @@ public static class Hediff_Scaria_PostRemovedPatch
             ScariaContaminationPatch.Settings.ScariaMustBeAlive,
             ScariaContaminationPatch.Settings.ScariaNonHostileOnly,
             ScariaContaminationPatch.Settings.ScariaBasePointsOnRemoved);
+
+        Hediff companion = __instance.pawn.health?.hediffSet?.GetFirstHediffOfDef(
+            ScariaZombieDefOf.Taggerung_SCP_ZombiaVirus);
+        if (companion != null)
+            __instance.pawn.health.RemoveHediff(companion);
+    }
+}
+
+[HarmonyPatch(typeof(Hediff_Scaria), nameof(Hediff_Scaria.TickInterval))]
+public static class Hediff_Scaria_TickIntervalPatch
+{
+    private static readonly AccessTools.FieldRef<Hediff_Scaria, int> ManhunterTickRef =
+        AccessTools.FieldRefAccess<Hediff_Scaria, int>("manhunterTick");
+
+    [HarmonyPostfix]
+    public static void TickInterval(Hediff_Scaria __instance)
+    {
+        // When our companion hediff is managing the death timer,
+        // prevent vanilla's hardcoded death timer from activating
+        if (__instance.pawn.health.hediffSet.HasHediff(ScariaZombieDefOf.Taggerung_SCP_ZombiaVirus))
+        {
+            ManhunterTickRef(__instance) = -999999;
+        }
     }
 }
